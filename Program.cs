@@ -3,6 +3,7 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Markup.Declarative;
+using Avalonia.Markup.Xaml.Styling;
 using Avalonia.Themes.Fluent;
 using Microsoft.Extensions.DependencyInjection;
 using System.Diagnostics.CodeAnalysis;
@@ -14,9 +15,15 @@ var lifetime = new ClassicDesktopStyleApplicationLifetime { Args = args, Shutdow
 
 var serviceProvider = services.BuildServiceProvider();
 
+var dataGridTheme = new StyleInclude(new Uri("avares://Avalonia.Controls.DataGrid"))
+{
+    Source = new Uri("avares://Avalonia.Controls.DataGrid/Themes/Fluent.xaml")
+};
+
 AppBuilder.Configure<Application>()
     .UsePlatformDetect()
     .AfterSetup(b => b.Instance?.Styles.Add(new FluentTheme()))
+    .AfterSetup(b => b.Instance?.Styles.Add(dataGridTheme))
     .UseServiceProvider(serviceProvider)
     .UseComponentControlFactory(new ControlFactory(serviceProvider))
     // uncomment the line below to enable rider ht reload workaround
@@ -34,11 +41,6 @@ lifetime.MainWindow.AttachDevTools();
 #endif
 
 lifetime.Start(args);
-
-public class SampleDataService
-{
-    public string GetData() => "this text is from sample data service";
-}
 
 // This is a factory class that create controls and injects services into them
 public class ControlFactory(IServiceProvider serviceProvider) : IComponentControlFactory

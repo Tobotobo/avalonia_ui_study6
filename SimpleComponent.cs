@@ -4,6 +4,7 @@ using Avalonia.Interactivity;
 using Avalonia.Markup.Declarative;
 using Avalonia.Media;
 using Avalonia.Styling;
+using Avalonia.Layout;
 
 //prevent from trimming [injected] services by native aot compilation
 [method: DynamicDependency(DynamicallyAccessedMemberTypes.PublicProperties, typeof(SimpleComponent))]
@@ -35,34 +36,20 @@ public class SimpleComponent(SampleDataService dataService) : ComponentBase //co
 
     //Markup
     protected override object Build() =>
-        new Grid().Cols("150, *")
-            .BindClass(() => Bounds.Width < 400, "narrow")
+        new StackPanel()
+            .VerticalAlignment(VerticalAlignment.Center)
+            .HorizontalAlignment(HorizontalAlignment.Center)
             .Children(
-                new StackPanel()
-                    .Name("SideBar")
-                    .Background(Brushes.CadetBlue)
-                    .Children(
-                        new TextBlock()
-                            .Name("title")
-                            .Margin(top: 16, left: 16) //partial margin defined with named arguments
-                            .Text("Sidebar")
-                    ),
-
-                new StackPanel().Col(1)
-                    .VerticalAlignment(Avalonia.Layout.VerticalAlignment.Center)
-                    .HorizontalAlignment(Avalonia.Layout.HorizontalAlignment.Center)
-                    .Children(
-                        new TextBlock().Ref(out _textBlock1)
-                            .Text("Hello world"),
-                        new TextBlock()
-                            .Text(() => $"Counter: {(Counter == 0 ? "zero" : Counter)}"), //expression binding with dynamic string result
-                        new NumericUpDown()
-                            .Value(() => Counter, onChanged: v => Counter = v), //two-way binding sample
-                        new Button()
-                            .HorizontalAlignment(Avalonia.Layout.HorizontalAlignment.Center)
-                            .Content("Click me")
-                            .OnClick(OnButtonClick) //direct event callback
-                    )
+                new TextBlock().Ref(out _textBlock1)
+                    .Text("Hello world"),
+                new TextBlock()
+                    .Text(() => $"Counter: {(Counter == 0 ? "zero" : Counter)}"), //expression binding with dynamic string result
+                new NumericUpDown()
+                    .Value(() => Counter, onChanged: v => Counter = v), //two-way binding sample
+                new Button()
+                    .HorizontalAlignment(HorizontalAlignment.Center)
+                    .Content("Click me")
+                    .OnClick(OnButtonClick) //direct event callback
             );
 
     //Code
